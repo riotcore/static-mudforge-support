@@ -1,7 +1,7 @@
 {
   "name": "Static Support Pack",
   "id": "static2-support",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "entrypoint": "static_support.lua",
   "author": "Static",
   "mudforge": {
@@ -9,17 +9,21 @@
       "2.0.3226",
       "2.0.6967 public web mapper orientation (not real-client certification)"
     ],
-    "status": "real-client certification pending",
+    "status": "released 2.0.6967 parser/placement/Lua transpiler verified; player-profile visual acceptance pending",
     "mapper_contract": {
       "source": "MudForge authoring guide section 11.5",
       "reviewed": "2026-09-14",
       "calls": [
-        "addMapRoom(vnum, fields)",
         "updateMapRoom(vnum, patch)",
         "setMapExit(from, dir, to)",
-        "addSpecialExit(from, command, to)"
+        "addSpecialExit(from, command, to)",
+        "getMapRoom(vnum)",
+        "getAreaList()",
+        "getAreaRooms(area)",
+        "getMapUserData(key)",
+        "setMapUserData(key, string)"
       ],
-      "coordinate_orientation": "STATIC +Y north converts to MudForge -Y north at native map API boundary"
+      "coordinate_orientation": "Stock MudForge owns placement; opt-in legacy repair negates only proven incompatible stored Y signs, with native-map undo journal"
     }
   },
   "static_protocol": {
@@ -46,6 +50,8 @@
     "persistent_named_exit_mutation": false,
     "text_scraping": false,
     "gameplay_command_automation": false,
-    "auto_install": false
+    "auto_install": false,
+    "normal_coordinate_writes": false,
+    "repair_requires_player_confirmation": true
   }
 }

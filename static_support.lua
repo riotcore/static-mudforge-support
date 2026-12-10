@@ -8,7 +8,7 @@
 plugin = {
     id = "static2-support",
     name = "Static Support Pack",
-    version = "0.3.4",
+    version = "0.3.5",
     author = "Static",
     description = "Static authoritative map reconciliation and diagnostics"
 }
@@ -397,10 +397,9 @@ local function reconcile_current_room()
         return
     end
 
-    local positioned = x ~= nil and y ~= nil and z ~= nil
-    if positioned ~= true and roomExists(vnum) ~= true then
-        -- The native mapper owns movement-based placement without coordinates.
-        -- Never create a phantom origin or reuse the previous room's XYZ.
+    if roomExists(vnum) ~= true then
+        -- Stock MudForge owns all placement, including positioned rooms.
+        -- Legacy packs wrote native +Y into a screen -Y map. Never repeat it.
         state.map_warning = "room awaits native movement placement"
         return
     end
@@ -412,21 +411,8 @@ local function reconcile_current_room()
             text_or(room.terrain or room.environment, "default"))
     }
 
-    if positioned == true then
-        -- STATIC protocol/native: north = +Y. MudForge map API/renderers:
-        -- north = -Y (screen space). Convert only at this client boundary;
-        -- do not mutate Room.Info or flip authored/native geography.
-        fields.x = x
-        fields.y = -y
-        fields.z = z
-    end
-
-    local ok
-    if roomExists(vnum) == true then
-        ok = updateMapRoom(vnum, fields)
-    else
-        ok = addMapRoom(vnum, fields)
-    end
+    -- Metadata only: no XYZ or map-global preference writes during arrivals.
+    local ok = updateMapRoom(vnum, fields)
 
     if ok == false then
         state.map_warning =
@@ -639,14 +625,244 @@ registerWidgetEvent(widget, "resize", function(_event)
     draw()
 end)
 
+-- Only inverse operations of our legacy writer are candidates: keep Y or negate
+-- Y. Solve compass constraints together, including mixed old/corrected records.
+-- No guessed origin, new rooms, database replacement or topology writes.
+local repair_key = "static2.mapper.yrepair.v1"
+local repair_preview = false
+local vectors = {
+    n={0,-1,0}, s={0,1,0}, e={1,0,0}, w={-1,0,0},
+    ne={1,-1,0}, nw={-1,-1,0}, se={1,1,0}, sw={-1,1,0},
+    u={0,0,1}, d={0,0,-1}
+}
+local function finite(n)
+    return type(n)=="number" and n==n and math.abs(n)<math.huge
+end
+local function map_snapshot()
+    if not state.map_ready or type(getAreaList)~="function"
+        or type(getAreaRooms)~="function" or type(getMapRoom)~="function"
+        or type(getMapUserData)~="function" or type(setMapUserData)~="function" then
+        return nil, "MudForge 2.0.6967 map APIs required; nothing changed"
+    end
+    local rooms, ids = {}, {}
+    for area in pairs(getAreaList() or {}) do
+        for _, value in ipairs(bridge_list(getAreaRooms(area))) do
+            local id = tonumber(value)
+            if id and not rooms[id] then
+                local r = getMapRoom(id)
+                if type(r)~="table" or not finite(r.x) or not finite(r.y) or not finite(r.z) then
+                    return nil, "Map contains unreadable coordinates; nothing changed"
+                end
+                rooms[id]=r; table.insert(ids,id)
+            end
+        end
+    end
+    table.sort(ids)
+    local fingerprint={}
+    for _,id in ipairs(ids) do
+        local r=rooms[id]
+        table.insert(fingerprint,string.format("%.17g:%.17g:%.17g:%.17g:%s",id,r.x,r.y,r.z,tostring(r.area or r.zone)))
+        local keys={}; for d in pairs(r.exits or {}) do table.insert(keys,d) end
+        table.sort(keys)
+        for _,d in ipairs(keys) do table.insert(fingerprint,tostring(d).."="..tostring(r.exits[d])) end
+    end
+    return {rooms=rooms,ids=ids,fingerprint=table.concat(fingerprint,"|")}
+end
+local function signed(value) if value<0 then return -1 elseif value>0 then return 1 end return 0 end
+local function edge_ok(a,b,v,ay,by)
+    return signed(b.x-a.x)==v[1] and signed(by-ay)==v[2] and signed(b.z-a.z)==v[3]
+end
+local function changes_safe(snapshot, changes)
+    local occupied={}
+    for _,id in ipairs(snapshot.ids) do
+        local r=snapshot.rooms[id];local y=changes[id] or r.y
+        local key=string.format("%.17g:%.17g:%.17g",r.x,y,r.z)
+        local other=occupied[key]
+        if other and (changes[id]~=nil or changes[other]~=nil) then
+            -- Independent areas may already share a cell. Retain such existing
+            -- overlap, but never introduce an overlap between distinct old cells.
+            local old=snapshot.rooms[other]
+            if r.x~=old.x or r.y~=old.y or r.z~=old.z then return false end
+        end
+        occupied[key]=id
+    end
+    return true
+end
+-- Linear-time 2-SAT with iterative DFS, so large maps do not exhaust Lua's stack.
+local function solve(component, edges, rooms)
+    -- Preserve the original relative layout when the whole component is legacy.
+    local mirrored=true
+    for _,e in ipairs(edges) do
+        local a,b=rooms[e[1]],rooms[e[2]]
+        if not edge_ok(a,b,e[3],-a.y,-b.y) then mirrored=false;break end
+    end
+    if mirrored then
+        local changed={};for _,id in ipairs(component) do if rooms[id].y~=0 then changed[id]=-rooms[id].y end end
+        return changed
+    end
+    local index={};for i,id in ipairs(component) do index[id]=i end
+    local graph,reverse={},{}
+    for i=1,#component*2 do graph[i]={};reverse[i]={} end
+    local function opposite(n) if n%2==0 then return n-1 end return n+1 end
+    local function imply(a,b) table.insert(graph[a],b);table.insert(reverse[b],a) end
+    for _,e in ipairs(edges) do
+        local a,b,v=rooms[e[1]],rooms[e[2]],e[3]
+        for x=0,1 do for y=0,1 do
+            if not edge_ok(a,b,v,x==1 and -a.y or a.y,y==1 and -b.y or b.y) then
+                local p=index[e[1]]*2-1+x;local q=index[e[2]]*2-1+y
+                imply(p,opposite(q));imply(q,opposite(p))
+            end
+        end end
+    end
+    local seen,order={},{}
+    for root=1,#graph do if not seen[root] then
+        local stack={{root,1}};seen[root]=true
+        while #stack>0 do
+            local top=stack[#stack];local nextnode=graph[top[1]][top[2]]
+            if nextnode then top[2]=top[2]+1;if not seen[nextnode] then seen[nextnode]=true;table.insert(stack,{nextnode,1}) end
+            else table.insert(order,top[1]);table.remove(stack) end
+        end
+    end end
+    local group={};local count=0
+    for i=#order,1,-1 do local root=order[i];if not group[root] then
+        count=count+1;group[root]=count;local stack={root}
+        while #stack>0 do local node=table.remove(stack)
+            for _,n in ipairs(reverse[node]) do if not group[n] then group[n]=count;table.insert(stack,n) end end
+        end
+    end end
+    local changed={}
+    for i,id in ipairs(component) do
+        if group[i*2-1]==group[i*2] then return nil end
+        if group[i*2]>group[i*2-1] and rooms[id].y~=0 then changed[id]=-rooms[id].y end
+    end
+    for _,e in ipairs(edges) do
+        local a,b=rooms[e[1]],rooms[e[2]]
+        if not edge_ok(a,b,e[3],changed[e[1]] or a.y,changed[e[2]] or b.y) then return nil end
+    end
+    return changed
+end
+local function preview_repair()
+    repair_preview=false
+    local s,err=map_snapshot();if not s then print(err);return end
+    local neighbors,edges={},{}
+    for _,id in ipairs(s.ids) do neighbors[id]={};edges[id]={} end
+    for _,id in ipairs(s.ids) do
+        for direction,to in pairs(s.rooms[id].exits or {}) do
+            local v=vectors[short_dir(direction)];to=tonumber(to)
+            if v and s.rooms[to] and to~=id then
+                table.insert(edges[id],{id,to,v})
+                table.insert(neighbors[id],to);table.insert(neighbors[to],id)
+            end
+        end
+    end
+    local seen,changes={},{};local skipped,components=0,0
+    for _,root in ipairs(s.ids) do if not seen[root] then
+        local component={};local stack={root};seen[root]=true;local members={}
+        while #stack>0 do local id=table.remove(stack);members[id]=true;table.insert(component,id)
+            for _,to in ipairs(neighbors[id]) do if not seen[to] then seen[to]=true;table.insert(stack,to) end end
+        end
+        local relevant={};local bad=false
+        for _,id in ipairs(component) do for _,e in ipairs(edges[id]) do
+            table.insert(relevant,e)
+            if not edge_ok(s.rooms[e[1]],s.rooms[e[2]],e[3],s.rooms[e[1]].y,s.rooms[e[2]].y) then bad=true end
+        end end
+        if bad then
+            local proposed=solve(component,relevant,s.rooms)
+            if proposed then
+                for id,y in pairs(proposed) do changes[id]=y end
+                components=components+1
+            else skipped=skipped+1 end
+        end
+    end end
+    if not changes_safe(s,changes) then print("Repair refused: target cells overlap existing rooms. Nothing changed.");return end
+    local rows={}
+    for _,id in ipairs(s.ids) do if changes[id]~=nil then
+        local r=s.rooms[id];table.insert(rows,{id,r.x,r.y,r.z,changes[id]})
+    end end
+    repair_preview={fingerprint=s.fingerprint,rows=rows}
+    print("Static map repair PREVIEW: "..#rows.." Y positions in "..components.." components; "..skipped.." ambiguous components unchanged.")
+    print("Only legacy Y signs change. IDs, X/Z, notes, metadata, exits and map database stay intact.")
+    if #rows>0 then print("Review the affected IDs below; /static repair apply confirms; /static repair undo restores positions.") end
+    for _,r in ipairs(rows) do print(string.format("Room %.0f: Y %.17g -> %.17g",r[1],r[3],r[5])) end
+    if skipped>0 then print("Inconsistent/custom layouts cannot be inferred safely. Use native room-position editing; keep your map export. No database reset is needed.") end
+end
+local function encode_journal(rows,status)
+    local lines={"STATICY1 "..status}
+    for _,r in ipairs(rows) do table.insert(lines,string.format("%.17g %.17g %.17g %.17g %.17g",r[1],r[2],r[3],r[4],r[5])) end
+    return table.concat(lines,"\n")
+end
+local function decode_journal(text)
+    if type(text)~="string" or not text:match("^STATICY1 %a+\n") then return nil end
+    local rows={}
+    for line in text:gmatch("[^\n]+") do if not line:match("^STATICY1 ") then
+        local row={};for n in line:gmatch("%S+") do local value=tonumber(n);if not finite(value) then return nil end;table.insert(row,value) end
+        if #row~=5 then return nil end;table.insert(rows,row)
+    end end
+    return rows
+end
+local function save_journal(rows,status)
+    local text=encode_journal(rows,status)
+    return setMapUserData(repair_key,text)~=false and getMapUserData(repair_key)==text
+end
+local function restore_rows(rows)
+    local s,err=map_snapshot();if not s then print(err);return false end
+    local changes={}
+    for _,r in ipairs(rows) do local room=s.rooms[r[1]]
+        if not room or room.x~=r[2] or room.z~=r[4] or (room.y~=r[3] and room.y~=r[5]) then
+            print("Undo refused: a repaired room was moved/removed since the checkpoint. Journal retained.");return false
+        end
+        if room.y~=r[3] then changes[r[1]]=r[3] end
+    end
+    if not changes_safe(s,changes) then print("Undo refused: another room now occupies a target cell. Journal retained.");return false end
+    for _,r in ipairs(rows) do if changes[r[1]]~=nil then
+        if updateMapRoom(r[1],{y=r[3]})==false or getMapRoom(r[1]).y~=r[3] then
+            print("Undo interrupted by native API failure; journal retained. Retry /static repair undo.");return false
+        end
+    end end
+    return true
+end
+local function repair_command(action)
+    if action=="preview" then preview_repair();return end
+    local s,err=map_snapshot();if not s then print(err);return end
+    local journal=getMapUserData(repair_key)
+    if action=="status" then print(journal and "Repair checkpoint present; /static repair undo is available." or "No repair checkpoint in this map.");return end
+    if action=="undo" then
+        local rows=decode_journal(journal)
+        if not rows then print("No readable repair journal; nothing changed.");return end
+        if restore_rows(rows) then
+            setMapUserData(repair_key,nil);repair_preview=false
+            print("Original Y positions restored; later non-position edits retained.")
+        end
+        return
+    end
+    if action~="apply" then print("Usage: /static repair preview|apply|undo|status");return end
+    if journal then print("Existing repair journal retained; undo it before another repair.");return end
+    local p=repair_preview
+    if not p or p.fingerprint~=s.fingerprint then print("Preview stale or missing; run /static repair preview again.");return end
+    if #p.rows==0 then print("No safe Y-sign repairs proposed; nothing changed.");return end
+    if not save_journal(p.rows,"pending") then print("Cannot verify durable native-map repair journal; nothing changed.");return end
+    for _,r in ipairs(p.rows) do
+        if updateMapRoom(r[1],{y=r[5]})==false or getMapRoom(r[1]).y~=r[5] then
+            print("Native repair write failed; restoring original positions.")
+            if restore_rows(p.rows) then setMapUserData(repair_key,nil) end
+            repair_preview=false;return
+        end
+    end
+    if not save_journal(p.rows,"applied") then print("Positions repaired; pending undo journal retained. Check /static repair status.")
+    else print("Map Y-sign repair applied. Native mapping now retains these positions without this plugin. Undo journal saved.") end
+    repair_preview=false
+end
+
 registerCommand("static", function(args)
     refresh()
-    if type(args) == "table" and args[1] == "terrain" then
+    args = bridge_list(args)
+    if args[1] == "repair" then repair_command(args[2]); return end
+    if args[1] == "terrain" then
         repair_known_stillwake_terrains()
         return
     end
     if type(args) == "table" and args[1] ~= nil then
-        print("Usage: /static [terrain]")
+        print("Usage: /static [terrain|repair preview|apply|undo|status]")
         return
     end
     reconcile_current_room()
@@ -676,7 +892,7 @@ registerCommand("static", function(args)
         and state.map_warning ~= "" then
         print("Map warning: " .. state.map_warning)
     end
-end, "Show Static diagnostics; /static terrain repairs known map terrain")
+end, "Static diagnostics; /static repair preview|apply|undo|status; /static terrain")
 
 function init()
     refresh()
@@ -684,9 +900,7 @@ function init()
     onMapReady(function()
         state.map_ready = true
 
-        if getMapLinkStretch() ~= 0 then
-            setMapLinkStretch(0)
-        end
+        repair_preview = false -- map/world switch invalidates pending consent
 
         reconcile_current_room()
         draw()

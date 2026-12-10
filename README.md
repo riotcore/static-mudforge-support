@@ -18,50 +18,79 @@ remapped. Static therefore uses it instead of drawing duplicate resource bars:
 Static also emits MudForge's compact aliases
 `hp/max_hp`, `mp/max_mp`, and `mv/max_mv`.
 
-## v0.3.4 mapper behavior
+## v0.3.5 mapper behavior and safe repair
 
-Uses the ordinary `Room.Info.zone` label only; the optional terrain repair is restricted to its known room IDs. No plugin is required for native mapping.
+No support package is required for native mapping. Stock MudForge owns normal
+room placement. This pack never writes XYZ during arrivals and never changes
+map spacing preferences. STATIC keeps canonical NORTH = +Y in native geography,
+GMCP and MSDP; MudForge's map database uses NORTH = -Y.
 
+Our integration introduced this regression: v0.2.0 first inserted canonical Y
+into client map records, and v0.3.0–0.3.3 overwrote existing positions the same
+way. The delivered Static 1.0.1 contained v0.3.2. Removing that package leaves
+its previous database edits in place. This is our integration regression, not
+an instruction to reverse world geometry or blame the client.
 
-### North/south orientation — native investigation reopened
+v0.3.4 corrected its own sign on revisited rooms, but left an automatic position
+writer competing with stock placement. v0.3.5 removes that writer altogether.
+The server also supplies the standard MSDP ROOM.AREA alias and explicitly clears
+all GMCP coordinate aliases for unpositioned rooms. No protocol Y flip is needed
+and there is no double inversion. Keep existing field settings and map databases.
 
-STATIC preserves canonical north = +Y in GMCP/MSDP and native geography.
-Support Pack v0.3.4 converts Y only when writing a visited room through the
-client plugin map API. That local correction does **not** establish correct
-stock-client rendering or repair the whole retained map.
+### Repair previously mirrored maps
 
-The latest MudForge release, 2.0.6967, ignores server XYZ for native placement.
-It infers new room positions from numbered exits and movement, then retains
-stored positions for known rooms. Fresh disposable maps place north correctly
-with GMCP-only, MSDP-only and mixed traffic. A mirrored retained layout reproduces
-north appearing south with no plugin loaded; flipping wire Y does not move it.
-Node mode changes spacing, and grid, 3D and RPG modes consume that same saved
-placement. Removing a plugin does not remove its previous map edits or other
-retained/imported layout data.
+Use current MudForge (verified baseline **2.0.6967**). First make an export of the
+current map using MudForge's existing map export control and keep that file.
+Approve the optional Static **1.0.3** update, or install/enable support plugin
+**0.3.5** from the repository below. In the client command line:
 
-The earlier instruction to clear coordinate field paths is not a native fix for
-this current release and is withdrawn as a requirement. Keep existing settings,
-room IDs, map database, notes and exports. Do not delete maps or reverse authored
-geography. No new server coordinate inversion or double inversion is introduced.
+```text
+/static repair preview
+/static repair apply
+/static repair status
+```
 
-Two server interoperability corrections are staged: standard nested MSDP AREA
-aliases the public technical-zone label, and unpositioned GMCP clears every
-coordinate alias. Neither repairs a mirrored saved client layout. A supported
-automatic retained-layout repair still requires the MudForge client owner; its
-application source is private. Actual player-profile acceptance remains open.
-The published pack and MFP artifacts are unchanged; no live activation occurred.
+Preview lists every proposed room ID and old/new Y. Apply is explicit consent;
+preview alone changes no room. Only the inverse of our old writer is considered:
+keep a room's Y or negate it. Connected compass constraints are solved together,
+including mixed old-plugin and corrected records and cross-zone links. A fully
+mirrored component retains its relative layout. Healthy components stay put.
+No rooms are created, removed, imported or reidentified. X/Z, exits, notes,
+details, custom fields, map userdata belonging to others and the database survive.
 
-The pack now follows MudForge's native mapper record/patch contract:
+Before the first change, the helper writes and reads back its own native map
+userdata undo journal (`static2.mapper.yrepair.v1`). It checks that previewed
+positions/exits have not changed, refuses newly overlapping cells and rolls back
+partial write failures. It refuses contradictory/custom layouts it cannot safely
+infer; these can be positioned with MudForge's native room editor while retaining
+notes and identities. It never resets the map. Unmapped rooms are never queried
+from the server or discovered by this repair.
 
-- `addMapRoom(vnum, fields)` adds an absent room;
-- `updateMapRoom(vnum, patch)` repairs authoritative room metadata and XYZ;
-- `setMapExit(from, dir, to)` reconciles ordinary compass edges;
-- a nil `to` deletes a stale ordinary edge;
-- `State.Room.V1` drives open/closed/locked door state;
-- `Room.WrongDir` deletes the stale ordinary edge immediately.
+```text
+/static repair undo
+```
 
-This means a Fresh character can remove an east edge previously learned by
-Known when both deliberately share one disposable map database.
+Undo survives helper reloads and restores original Y while retaining later
+non-position edits. If a room has since moved/disappeared or a target cell is now
+occupied, undo refuses and retains the journal for recovery; use the kept map
+export or resolve that individual conflict. Native map storage uses the client's
+normal save lifecycle; the export remains the independent recovery copy.
+
+After repair, mapping continues with the plugin disabled or uninstalled. A server
+packet cannot silently edit a player's saved map. Someone who already uninstalled
+the old package must approve/enable this helper once, or use native room editing.
+No forced update, database deletion or upstream source change is required.
+
+Released-client parser, MSDP bridge, placement core and actual Lua transpiler
+checks pass all eight compass directions with GMCP-only, MSDP-only and mixed
+traffic, on fresh/inferred and repaired retained maps. Node, Grid, 3D and RPG share
+those saved positions. GPU rendering and TeeJay's actual profile still need player
+confirmation; these focused checks do not claim to be his visual acceptance.
+
+The pack uses `updateMapRoom` for metadata/opt-in repair and `setMapExit` for visible
+ordinary exits. Named exits remain display-only. Native status bars and the
+existing optional terrain repair remain supported.
+
 
 ### Repair existing mapped Stillwake terrain, without rewalking
 
@@ -140,23 +169,33 @@ https://raw.githubusercontent.com/riotcore/static-mudforge-support/main/plugins.
 
 The catalog points at a JSON plugin package with SHA-256 and byte-size metadata.
 The packaged `script` is generated from the same
-`static_support.lua` source. Release verification requires them to remain byte-for-byte identical.
+`tools/mudforge/static_support.lua` source and the automated contract test
+requires them to remain byte-for-byte identical.
 
 ### Manual install
 
 A normal manual install still works through **Settings → Plugins** using
 `static_support.lua`.
 
-### One-click profile
+### Existing Static .mfp offer
 
-MudForge also supports `.mfp` profile imports that can bundle plugins, layout,
-theme, aliases and per-plugin settings. Static will not ship a profile snapshot
-until the real-client layout is certified; otherwise we'd freeze an untested
-panel arrangement into the easy-install path.
+Static's existing `.mfp` is a plugins-only package, ID `pkg:static`, containing
+map support, Overview and Stocks. It does not import player settings, layouts,
+connection data or map databases. Static 1.0.3 updates only map support to 0.3.5;
+Overview/Stocks scripts and all plugin IDs are preserved.
 
-The client repository/profile flow is separate from the still-unverified GMCP
-`Client.Package 1` wire protocol. The Static server does not auto-push
-executable client code.
+The existing authenticated `Client.Package 1` GMCP path offers one optional update
+per eligible MudForge connection. MudForge downloads the versioned package,
+verifies its checksum and shows its normal player-approved install/update dialog.
+No duplicate distribution mechanism or forced installation is used. The 1.0.3
+package is published in the permanent public repository; its new server offer is
+compiled and staged, not activated.
+
+Current MudForge re-enables package-owned plugins during an approved update,
+even if previously disabled. Riot explicitly accepts this existing player-approved behavior for this update;
+no package field can prevent it.
+The bundle carries no settings or maps, and existing map databases must be kept.
+A profile/layout snapshot remains outside this release.
 
 ## Safety rules
 
@@ -172,55 +211,3 @@ The pack does not:
 
 The server remains authoritative.
 
-## Permanent distribution channel
-
-This public repository is STATIC's permanent first-party MudForge plugin
-repository. No private game repository access or GitHub sign-in is required.
-Keep this repository URL in MudForge for future updates.
-
-Each release keeps its existing plugin ID `static2-support`, advances the version,
-records the exact JSON package SHA-256 and byte size in both identical catalogs,
-and publishes a matching version tag. Catalog downloads target version tags,
-so an existing release's package bytes are retained. Never reuse a version for
-changed package bytes. Keep older version tags available for rollback.
-Publish client assets only; server source, world definitions, player data,
-credentials and private repository history do not belong in this repository.
-
-The v0.3.4 package is 20,428 bytes with SHA-256:
-
-```text
-db1bcf90923fe5bca247b480683432c3f99838650b4cca829eb9096bbdcf1f24
-```
-
-See [release notes](RELEASE_NOTES.md). Publication does not claim certification
-of every player's MudForge profile. The two-zone real-client acceptance described
-above remains necessary for the reported orientation problem.
-
-## Automatically offered Static package
-
-The game-wide **Static 1.0.2** `.mfp` uses the existing MudForge `Client.Package`
-player-approved install/update dialog. The server advertisement is staged for
-creator activation; publishing this download does not activate the game server.
-
-[Download Static-1.0.2.mfp](https://raw.githubusercontent.com/riotcore/static-mudforge-support/static-v1.0.2/packages/Static-1.0.2.mfp)
-
-Package ID remains `pkg:static`. It contains the same three plugin IDs:
-`static2-support` (updated to 0.3.4), `static-dashboard` (1.0.1, unchanged),
-and `static-stocks` (3.5.6, unchanged). Overview and Stocks scripts are byte-for-byte
-unchanged. No settings, layout, connection data or map database is included.
-The standalone plugin catalog and its v0.3.4 artifact remain unchanged.
-
-MudForge prompts before installation; players can defer or decline. Its current
-package importer re-enables package-owned plugins on an approved update, including
-previously disabled ones. This is a known client behavior, not a setting supplied
-by this bundle. Players must review/re-disable those plugins as needed. This release explicitly accepts that existing player-approved behavior; all
-other player settings and maps remain outside the bundle. No silent installation
-or new update mechanism is added.
-Keep the map database and its export; existing coordinate-field guidance above
-still applies. Never reset maps to install the update.
-
-MFP size: 46,862 bytes. SHA-256:
-
-```text
-0a182c27453ad3d8bed142a6dc7cdfef534710161d2ba1b3ef4ce97f39c5ebc2
-```

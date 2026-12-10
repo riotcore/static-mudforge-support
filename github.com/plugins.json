@@ -9,14 +9,14 @@
     {
       "id": "static2-support",
       "name": "Static Support Pack",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "author": "Static",
       "description": "Authoritative Static room topology, mapper semantics, doors, and diagnostics for MudForge.",
       "category": "utilities",
-      "downloadUrl": "https://raw.githubusercontent.com/riotcore/static-mudforge-support/v0.3.4/dist/static-support.json",
+      "downloadUrl": "https://raw.githubusercontent.com/riotcore/static-mudforge-support/v0.3.5/dist/static-support.json",
       "format": "json",
-      "sha256": "db1bcf90923fe5bca247b480683432c3f99838650b4cca829eb9096bbdcf1f24",
-      "size": 20428,
+      "sha256": "528d80443acda90a8ec166ccd728c85edb710bbce3f83cb765d6b1cb31996d6f",
+      "size": 32076,
       "homepage": "https://github.com/riotcore/static-mudforge-support"
     }
   ]

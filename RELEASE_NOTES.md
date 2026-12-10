@@ -1,3 +1,43 @@
+# Static Support Pack 0.3.5 / Static package 1.0.3
+
+This fixes a STATIC integration regression. Support 0.2.0 inserted native +Y
+coordinates into MudForge's screen-Y database; 0.3.0–0.3.3 also overwrote existing
+placements. Removing the pack left those saved edits behind. 0.3.4 only corrected
+revisited rooms and still competed with stock placement.
+
+0.3.5 leaves normal XYZ placement to stock MudForge. No package is required for
+ongoing native mapping. Existing affected maps can use the supported one-time,
+player-confirmed repair: export your map, then `/static repair preview`, review
+the listed IDs, and `/static repair apply`. `/static repair undo` uses a native
+map userdata journal across reloads. Only legacy Y signs change. Identities,
+notes, custom metadata, exits, X/Z and map databases are kept. Healthy components
+stay put. Ambiguous/custom layouts and newly overlapping cells are refused;
+use the native room editor for those individual conflicts, without deleting maps.
+See README for limits and recovery. No silent install or gameplay commands.
+
+Verified with MudForge 2.0.6967's released parser, MSDP bridge, placement model,
+Lua5.1 transpiler and standard library: GMCP-only, MSDP-only, mixed, all eight
+compass directions, fresh/inferred and repaired retained positions. Node/Grid/3D/
+RPG share these positions; player-profile GPU/visual confirmation remains open.
+Native world coordinates are unchanged. Server AREA/cache alias corrections and
+the new automatic offer are staged pending creator activation.
+
+Static 1.0.3 is the existing plugins-only package, pkg:static. All three plugin
+IDs are unchanged. Overview 1.0.1 and Stocks 3.5.6 are byte-identical to 1.0.1.
+No settings, maps, layouts, connection credentials or game data are included.
+MudForge's approved update re-enables package-owned plugins; Riot accepts this
+existing behavior. Players retain the normal Install/Update, Later or Never choice.
+
+Package: https://raw.githubusercontent.com/riotcore/static-mudforge-support/static-v1.0.3/packages/Static-1.0.3.mfp
+SHA256: c183d4142d3d344281f9663a8f1cb72ff0966f30a89529ed97511a9eb4b91f6d
+Size: 50162 bytes.
+
+Plugin: https://raw.githubusercontent.com/riotcore/static-mudforge-support/v0.3.5/dist/static-support.json
+SHA256: 528d80443acda90a8ec166ccd728c85edb710bbce3f83cb765d6b1cb31996d6f
+Size: 32076 bytes.
+
+---
+
 # Native mapping investigation reopened
 
 The v0.3.4 plugin correction does not resolve the confirmed reversal on retained
