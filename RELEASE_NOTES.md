@@ -34,9 +34,9 @@ the package version, map-plugin version and map-plugin Lua change from 1.0.1.
 No settings, layout, world connection or map database is shipped.
 
 Uses the existing player-approved MudForge update dialog. Current MudForge
-re-enables package-owned plugins on approved updates; previously disabled plugin
-flags are therefore a client compatibility hold for the server rollout. Review
-those flags after any voluntary installation. Settings/maps are not imported.
+re-enables package-owned plugins on approved updates; this release explicitly accepts that existing player-approved behavior. Review
+previously disabled flags after any voluntary installation. Other settings/maps
+are not imported.
 The server advertisement is staged, not activated. Actual profile rendering
 acceptance remains pending; preserve existing map exports and databases.
 

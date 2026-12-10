@@ -218,9 +218,9 @@ The standalone plugin catalog and its v0.3.4 artifact remain unchanged.
 MudForge prompts before installation; players can defer or decline. Its current
 package importer re-enables package-owned plugins on an approved update, including
 previously disabled ones. This is a known client behavior, not a setting supplied
-by this bundle. Players must review/re-disable those plugins as needed. Strict
-preservation of disabled-plugin settings remains a client compatibility hold for
-the server rollout; no silent installation or new update mechanism is added.
+by this bundle. Players must review/re-disable those plugins as needed. This release explicitly accepts that existing player-approved behavior; all
+other player settings and maps remain outside the bundle. No silent installation
+or new update mechanism is added.
 Keep the map database and its export; existing coordinate-field guidance above
 still applies. Never reset maps to install the update.
 
