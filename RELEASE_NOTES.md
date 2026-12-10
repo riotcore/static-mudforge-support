@@ -1,3 +1,14 @@
+# Native mapping investigation reopened
+
+The v0.3.4 plugin correction does not resolve the confirmed reversal on retained
+stock-client maps after uninstalling the package. On current MudForge2.0.6967,
+new room placement is inferred from exits; known positions remain stored and
+server XYZ is ignored. Disposable stock-code replay reproduces reversal from a
+mirrored saved layout without loading any plugin. A wire Y flip does not repair it.
+The earlier coordinate-field clearing requirement is withdrawn for this release.
+Keep existing map databases and exports. No artifact bytes, plugin IDs or versions
+have changed. Automatic repair of retained layouts still needs client-owner work.
+
 # Static Support Pack v0.3.4
 
 - Convert STATIC canonical north = +Y to MudForge screen north = -Y at the

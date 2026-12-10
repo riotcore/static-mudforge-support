@@ -23,38 +23,33 @@ Static also emits MudForge's compact aliases
 Uses the ordinary `Room.Info.zone` label only; the optional terrain repair is restricted to its known room IDs. No plugin is required for native mapping.
 
 
-### North/south orientation (#1728)
+### North/south orientation — native investigation reopened
 
-STATIC sends canonical **north = +Y**, south = -Y in both GMCP and MSDP.
-MudForge's native mapper/renderers use **north = -Y** (screen coordinates).
-The old pack copied canonical Y verbatim and could reinforce a vertical mirror.
-v0.3.4 converts Y only when patching a visited native MudForge room; X, Z,
-room IDs and the protocol cache stay unchanged. Unpositioned rooms keep the
-native mapper's movement placement instead of inheriting stale XYZ; existing
-unpositioned rooms still receive current names and visible compass exits.
+STATIC preserves canonical north = +Y in GMCP/MSDP and native geography.
+Support Pack v0.3.4 converts Y only when writing a visited room through the
+client plugin map API. That local correction does **not** establish correct
+stock-client rendering or repair the whole retained map.
 
-Before changing a profile, **export the existing map** through Map Settings.
-Keep the same map database; never clear, delete, or reimport it to fix orientation.
-In **Map Settings → Protocol**, select GMCP with room ID `num`, name `name`,
-zone `zone`, terrain `terrain`, exits `exits`. **Clear the X, Y and Z coordinate
-field paths** (including `coord.*` paths). This lets stock MudForge place rooms
-by movement and prevents its raw-coordinate owner from racing the optional
-pack's coordinate conversion. Do not bind a second MSDP mapper to that database.
-Ordinary MSDP status subscriptions may stay enabled.
+The latest MudForge release, 2.0.6967, ignores server XYZ for native placement.
+It infers new room positions from numbered exits and movement, then retains
+stored positions for known rooms. Fresh disposable maps place north correctly
+with GMCP-only, MSDP-only and mixed traffic. A mirrored retained layout reproduces
+north appearing south with no plugin loaded; flipping wire Y does not move it.
+Node mode changes spacing, and grid, 3D and RPG modes consume that same saved
+placement. Removing a plugin does not remove its previous map edits or other
+retained/imported layout data.
 
-For stock MudForge without this optional pack, those empty coordinate paths
-are the supported movement-placement configuration. Existing mirrored tiles
-are retained, not silently rewritten. With v0.3.4 enabled, revisiting a
-positioned room (or `/static` for the current room) corrects that room in place
-using its live canonical coordinates. Notes, custom metadata, unseen rooms and
-named exits are preserved. No city-wide cache rewrite or map reset occurs.
-Disable older duplicate mapper plugins/scripts that also write room XYZ.
+The earlier instruction to clear coordinate field paths is not a native fix for
+this current release and is withdrawn as a requirement. Keep existing settings,
+room IDs, map database, notes and exports. Do not delete maps or reverse authored
+geography. No new server coordinate inversion or double inversion is introduced.
 
-Acceptance on TeeJay's actual profile remains required: with the pack updated
-and these field paths cleared, walk N/S in two zones, cross an unpositioned
-interior and return, and check the arrow and room tiles agree. This repository
-checks actual Lua behavior and TCP arrivals; it cannot certify an unseen client
-profile or recover arbitrary third-party/manual coordinate overrides.
+Two server interoperability corrections are staged: standard nested MSDP AREA
+aliases the public technical-zone label, and unpositioned GMCP clears every
+coordinate alias. Neither repairs a mirrored saved client layout. A supported
+automatic retained-layout repair still requires the MudForge client owner; its
+application source is private. Actual player-profile acceptance remains open.
+The published pack and MFP artifacts are unchanged; no live activation occurred.
 
 The pack now follows MudForge's native mapper record/patch contract:
 
