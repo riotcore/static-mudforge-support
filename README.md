@@ -200,3 +200,32 @@ db1bcf90923fe5bca247b480683432c3f99838650b4cca829eb9096bbdcf1f24
 See [release notes](RELEASE_NOTES.md). Publication does not claim certification
 of every player's MudForge profile. The two-zone real-client acceptance described
 above remains necessary for the reported orientation problem.
+
+## Automatically offered Static package
+
+The game-wide **Static 1.0.2** `.mfp` uses the existing MudForge `Client.Package`
+player-approved install/update dialog. The server advertisement is staged for
+creator activation; publishing this download does not activate the game server.
+
+[Download Static-1.0.2.mfp](https://raw.githubusercontent.com/riotcore/static-mudforge-support/static-v1.0.2/packages/Static-1.0.2.mfp)
+
+Package ID remains `pkg:static`. It contains the same three plugin IDs:
+`static2-support` (updated to 0.3.4), `static-dashboard` (1.0.1, unchanged),
+and `static-stocks` (3.5.6, unchanged). Overview and Stocks scripts are byte-for-byte
+unchanged. No settings, layout, connection data or map database is included.
+The standalone plugin catalog and its v0.3.4 artifact remain unchanged.
+
+MudForge prompts before installation; players can defer or decline. Its current
+package importer re-enables package-owned plugins on an approved update, including
+previously disabled ones. This is a known client behavior, not a setting supplied
+by this bundle. Players must review/re-disable those plugins as needed. Strict
+preservation of disabled-plugin settings remains a client compatibility hold for
+the server rollout; no silent installation or new update mechanism is added.
+Keep the map database and its export; existing coordinate-field guidance above
+still applies. Never reset maps to install the update.
+
+MFP size: 46,862 bytes. SHA-256:
+
+```text
+0a182c27453ad3d8bed142a6dc7cdfef534710161d2ba1b3ef4ce97f39c5ebc2
+```
