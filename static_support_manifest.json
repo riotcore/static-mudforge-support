@@ -1,0 +1,51 @@
+{
+  "name": "Static Support Pack",
+  "id": "static2-support",
+  "version": "0.3.4",
+  "entrypoint": "static_support.lua",
+  "author": "Static",
+  "mudforge": {
+    "audited": [
+      "2.0.3226",
+      "2.0.6967 public web mapper orientation (not real-client certification)"
+    ],
+    "status": "real-client certification pending",
+    "mapper_contract": {
+      "source": "MudForge authoring guide section 11.5",
+      "reviewed": "2026-09-14",
+      "calls": [
+        "addMapRoom(vnum, fields)",
+        "updateMapRoom(vnum, patch)",
+        "setMapExit(from, dir, to)",
+        "addSpecialExit(from, command, to)"
+      ],
+      "coordinate_orientation": "STATIC +Y north converts to MudForge -Y north at native map API boundary"
+    }
+  },
+  "static_protocol": {
+    "required": [
+      "Room.Info"
+    ],
+    "preferred": [
+      "Room.WrongDir",
+      "State.Room.V1",
+      "Char.Status"
+    ]
+  },
+  "status_bar": {
+    "owner": "mudforge_builtin",
+    "mapping": {
+      "hp": "Health",
+      "mp": "Focus",
+      "mv": "Stamina"
+    }
+  },
+  "policy": {
+    "stock_client_required": false,
+    "authoritative_compass_reconciliation": true,
+    "persistent_named_exit_mutation": false,
+    "text_scraping": false,
+    "gameplay_command_automation": false,
+    "auto_install": false
+  }
+}

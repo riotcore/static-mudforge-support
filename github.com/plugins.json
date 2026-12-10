@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "Static 2.0 MudForge Support",
+  "description": "First-party Static client support pack for MudForge.",
+  "homepage": "https://github.com/riotcore/static-mudforge-support",
+  "generated": "2026-12-10",
+  "pluginCount": 1,
+  "plugins": [
+    {
+      "id": "static2-support",
+      "name": "Static Support Pack",
+      "version": "0.3.4",
+      "author": "Static",
+      "description": "Authoritative Static room topology, mapper semantics, doors, and diagnostics for MudForge.",
+      "category": "utilities",
+      "downloadUrl": "https://raw.githubusercontent.com/riotcore/static-mudforge-support/v0.3.4/dist/static-support.json",
+      "format": "json",
+      "sha256": "db1bcf90923fe5bca247b480683432c3f99838650b4cca829eb9096bbdcf1f24",
+      "size": 20428,
+      "homepage": "https://github.com/riotcore/static-mudforge-support"
+    }
+  ]
+}
