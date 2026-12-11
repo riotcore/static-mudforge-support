@@ -1,3 +1,12 @@
+# Support 0.3.6 / Static 1.0.4
+
+Native MudForge owns placement and exits. Optional support is read-only on all
+arrivals and WrongDir notifications; the obsolete sign-only repair and retired
+Stillwake terrain dependency are removed. Use the native export, exit refresh,
+relayout preview/confirm/undo procedure in README. Existing IDs, maps and custom
+fields remain intact. Overview1.0.1 and Stocks3.5.6 are unchanged. No forced
+installation, map import or settings payload. Previous tags remain immutable.
+
 # Static Support Pack 0.3.5 / Static package 1.0.3
 
 This fixes a STATIC integration regression. Support 0.2.0 inserted native +Y

@@ -18,58 +18,61 @@ remapped. Static therefore uses it instead of drawing duplicate resource bars:
 Static also emits MudForge's compact aliases
 `hp/max_hp`, `mp/max_mp`, and `mv/max_mv`.
 
-## v0.3.5 mapper behavior and safe repair
+## v0.3.6 native mapper ownership
 
-No support package is required for native mapping. Stock MudForge owns normal
-room placement. This pack never writes XYZ during arrivals and never changes
-map spacing preferences. STATIC keeps canonical NORTH = +Y in native geography,
-GMCP and MSDP; MudForge's map database uses NORTH = -Y.
+MudForge alone places rooms and maintains their exits, metadata and doors.
+The optional support widget is read-only, including Room.Info, WrongDir and
+rich-room callbacks. It never creates or patches map records or changes map
+preferences. Static 1.0.4 contains support 0.3.6; check the version shown in the
+widget after approving an update. Published version is not proof of installation.
 
-Our integration introduced this regression: v0.2.0 first inserted canonical Y
-into client map records, and v0.3.0–0.3.3 overwrote existing positions the same
-way. The delivered Static 1.0.1 contained v0.3.2. Removing that package leaves
-its previous database edits in place. This is our integration regression, not
-an instruction to reverse world geometry or blame the client.
+Earlier support versions wrote canonical north-positive game Y into a
+north-negative client map. Those saved placements survive plugin removal.
+Mixed old and newly inferred rooms can therefore reverse only on some edges.
+The obsolete Y-sign-only repair cannot fix translated mixed layouts and has
+been removed, together with its inaccessible slash commands and retired
+Stillwake terrain manifest. Existing map data and old undo userdata are retained.
 
-v0.3.4 corrected its own sign on revisited rooms, but left an automatic position
-writer competing with stock placement. v0.3.5 removes that writer altogether.
-The server also supplies the standard MSDP ROOM.AREA alias and explicitly clears
-all GMCP coordinate aliases for unpositioned rooms. No protocol Y flip is needed
-and there is no double inversion. Keep existing field settings and map databases.
+### Native repair, with no support plugin required
 
-### Repair previously mirrored maps
+1. Export the existing map using MudForge's map export control and keep it.
+2. Disable older Static support and any other map writer. In Map Settings,
+   find **Update exits from the MUD** (Data in the vendor guide; Advanced in
+   the reviewed frontend), enable it, and revisit the affected route so the
+   saved exits reflect received numbered exits. Keep any player-drawn routes.
+3. Use Ctrl+K to find the native mapper command, or enter the explicitly
+   client-prefixed commands below. `#mapper help relayout` shows native help.
+   These are client commands; no slash command or game-side command is needed.
 
-The current live mapper report is still open. A map may contain both correctly
-placed and mirrored rooms from older integrations. New rooms in a newly created
-zone do not by themselves prove that the client database is empty.
+```text
+#mapper relayout 90119
+#mapper relayout confirm 90119
+#mapper relayout undo
+```
 
-Use MudForge's native mapper first. Keep an independent map export before
-changing placement. In Map Settings → Data, review **Update exits from the
-MUD** so revisited rooms use current server exits. The vendor documents a native
-`mapper relayout` command for misplaced rooms and a command palette (Ctrl+K)
-with the `#` client-command prefix. Search for the relayout command in that
-palette and review its scope before executing it. Do not send it to the game
-as a gameplay command. See the [official mapper guide](https://mudforge.org/rpg-mapper.html)
-and [client command palette guide](https://mudforge.org/app.html).
-Availability and the repair result on the affected installed client remain
-to be verified; do not delete the map to troubleshoot.
+The first command previews only. Review the scope and conflicts before the
+second command. The anchor keeps its saved position; connected rooms across
+technical zones are derived from reciprocal exits, with two-way edges first.
+Portal-only/disconnected rooms stay unchanged. Confirm saves a native position
+backup; undo restores the last relayout. Notes, IDs and custom fields remain.
+If preview shows same-area overlaps, preview `#mapper relayout spread 90119`
+and review before `#mapper relayout spread confirm 90119`. Native `area` scope
+is available, but a city route crossing district boundaries needs the connected
+scope above. Keep the independent export; undo covers only the last relayout.
 
-The optional Static 1.0.3 bundle contains support 0.3.5, which stops the normal
-coordinate writer. Its existing opt-in Y-sign repair has preview and undo
-logic, but the previously documented slash-prefixed plugin commands do not
-work in the reported client. Do not use those commands as a repair procedure.
-A supported client interaction must be verified before recommending that helper.
+These commands and anchor/preview/backup behavior were verified in released
+MudForge 2.0.6967 frontend code and its actual relayout algorithm. A profile's
+visual result still requires observation; do not delete its map to troubleshoot.
+See the [official mapper guide](https://mudforge.org/rpg-mapper.html) and
+[command palette guide](https://mudforge.org/app.html).
 
-Static publishes the actual technical zone name in Room.Info.zone and MSDP
-ROOM.AREA. MudForge documents zone as a fallback for area. Elsewhere is the
-city/MegaZone name, not a replacement for individual zone names. Native game
-coordinates are unchanged. No client-side map deletion, forced update, or
-global sign flip is required by this guidance.
-
-The pack still uses updateMapRoom for metadata/opt-in repair and setMapExit for
-visible ordinary exits. Their interaction with native mapping remains under
-investigation. Historical released-code replay does not certify the actual
-player's map. No new package or code is released by this documentation change.
+For packet receipt use `#gmcpdebug 2` briefly over the failing edge and its south
+return, then `#gmcpdebug 0`. At R90119 expect n=90037,s=90013; at R90037 expect
+n=90004,s=90119. Keep only Room.Info num/zone/exits when sharing diagnostics.
+STATIC preserves actual technical zone names in Room.Info.zone and MSDP
+ROOM.AREA/ZONE. `zone` is MudForge's documented fallback for `area`. Elsewhere
+is the independent MegaZone identity. Canonical game XYZ and room IDs are unchanged;
+stock MudForge ignores server XYZ for placement. No global sign flip is needed.
 
 ### Named exits
 
@@ -129,13 +132,13 @@ A normal manual install still works through **Settings → Plugins** using
 
 Static's existing `.mfp` is a plugins-only package, ID `pkg:static`, containing
 map support, Overview and Stocks. It does not import player settings, layouts,
-connection data or map databases. Static 1.0.3 updates only map support to 0.3.5;
+connection data or map databases. Static 1.0.4 updates only map support to 0.3.6;
 Overview/Stocks scripts and all plugin IDs are preserved.
 
 The existing authenticated `Client.Package 1` GMCP path offers one optional update
 per eligible MudForge connection. MudForge downloads the versioned package,
 verifies its checksum and shows its normal player-approved install/update dialog.
-No duplicate distribution mechanism or forced installation is used. The 1.0.3
+No duplicate distribution mechanism or forced installation is used. The 1.0.4
 package is published in the permanent public repository; its new server offer is
 published through the existing optional offer; installed client versions may differ.
 
@@ -158,4 +161,3 @@ The pack does not:
 - auto-install/update itself from the game server.
 
 The server remains authoritative.
-
