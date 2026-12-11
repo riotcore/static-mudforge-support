@@ -161,3 +161,16 @@ The pack does not:
 - auto-install/update itself from the game server.
 
 The server remains authoritative.
+
+### Static 1.0.5 / Overview 1.0.2
+
+The existing optional `pkg:static` update adds read-only activity countdowns and
+progress to Overview. It subscribes to `State.Activity.V1` through the supported
+GMCP API, and animates locally between authoritative state changes. Active work
+and passive owned plots are shown separately. It sends no gameplay commands or
+periodic polling packets. Disconnect and character changes clear the display.
+Map support0.3.6, Stocks3.5.6 and all existing plugin/package identities remain
+unchanged. No layouts, connection settings, map databases or private data are
+included. Release artifact: `packages/Static-1.0.5.mfp`, SHA256
+`b46908c76759e1088c8886199b212b1ddc27c16d13d378428f281d41352aba8e`.
+Installation remains the existing player-approved package-update flow.
