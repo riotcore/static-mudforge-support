@@ -39,89 +39,37 @@ and there is no double inversion. Keep existing field settings and map databases
 
 ### Repair previously mirrored maps
 
-Use current MudForge (verified baseline **2.0.6967**). First make an export of the
-current map using MudForge's existing map export control and keep that file.
-Approve the optional Static **1.0.3** update, or install/enable support plugin
-**0.3.5** from the repository below. In the client command line:
+The current live mapper report is still open. A map may contain both correctly
+placed and mirrored rooms from older integrations. New rooms in a newly created
+zone do not by themselves prove that the client database is empty.
 
-```text
-/static repair preview
-/static repair apply
-/static repair status
-```
+Use MudForge's native mapper first. Keep an independent map export before
+changing placement. In Map Settings → Data, review **Update exits from the
+MUD** so revisited rooms use current server exits. The vendor documents a native
+`mapper relayout` command for misplaced rooms and a command palette (Ctrl+K)
+with the `#` client-command prefix. Search for the relayout command in that
+palette and review its scope before executing it. Do not send it to the game
+as a gameplay command. See the [official mapper guide](https://mudforge.org/rpg-mapper.html)
+and [client command palette guide](https://mudforge.org/app.html).
+Availability and the repair result on the affected installed client remain
+to be verified; do not delete the map to troubleshoot.
 
-Preview lists every proposed room ID and old/new Y. Apply is explicit consent;
-preview alone changes no room. Only the inverse of our old writer is considered:
-keep a room's Y or negate it. Connected compass constraints are solved together,
-including mixed old-plugin and corrected records and cross-zone links. A fully
-mirrored component retains its relative layout. Healthy components stay put.
-No rooms are created, removed, imported or reidentified. X/Z, exits, notes,
-details, custom fields, map userdata belonging to others and the database survive.
+The optional Static 1.0.3 bundle contains support 0.3.5, which stops the normal
+coordinate writer. Its existing opt-in Y-sign repair has preview and undo
+logic, but the previously documented slash-prefixed plugin commands do not
+work in the reported client. Do not use those commands as a repair procedure.
+A supported client interaction must be verified before recommending that helper.
 
-Before the first change, the helper writes and reads back its own native map
-userdata undo journal (`static2.mapper.yrepair.v1`). It checks that previewed
-positions/exits have not changed, refuses newly overlapping cells and rolls back
-partial write failures. It refuses contradictory/custom layouts it cannot safely
-infer; these can be positioned with MudForge's native room editor while retaining
-notes and identities. It never resets the map. Unmapped rooms are never queried
-from the server or discovered by this repair.
+Static publishes the actual technical zone name in Room.Info.zone and MSDP
+ROOM.AREA. MudForge documents zone as a fallback for area. Elsewhere is the
+city/MegaZone name, not a replacement for individual zone names. Native game
+coordinates are unchanged. No client-side map deletion, forced update, or
+global sign flip is required by this guidance.
 
-```text
-/static repair undo
-```
-
-Undo survives helper reloads and restores original Y while retaining later
-non-position edits. If a room has since moved/disappeared or a target cell is now
-occupied, undo refuses and retains the journal for recovery; use the kept map
-export or resolve that individual conflict. Native map storage uses the client's
-normal save lifecycle; the export remains the independent recovery copy.
-
-After repair, mapping continues with the plugin disabled or uninstalled. A server
-packet cannot silently edit a player's saved map. Someone who already uninstalled
-the old package must approve/enable this helper once, or use native room editing.
-No forced update, database deletion or upstream source change is required.
-
-Released-client parser, MSDP bridge, placement core and actual Lua transpiler
-checks pass all eight compass directions with GMCP-only, MSDP-only and mixed
-traffic, on fresh/inferred and repaired retained maps. Node, Grid, 3D and RPG share
-those saved positions. GPU rendering and TeeJay's actual profile still need player
-confirmation; these focused checks do not claim to be his visual acceptance.
-
-The pack uses `updateMapRoom` for metadata/opt-in repair and `setMapExit` for visible
-ordinary exits. Named exits remain display-only. Native status bars and the
-existing optional terrain repair remain supported.
-
-
-### Repair existing mapped Stillwake terrain, without rewalking
-
-The server already emits explicit `Room.Info.terrain` such as `promenade`,
-`dock`, `ferry`, and `marina`. MudForge can retain `road` on map tiles
-recorded before the authoritative terrain was applied, even while STATIC's
-LOOK suffix correctly says (Promenade) or (Dock).
-
-The support pack adds an opt-in, terrain-only repair for previously
-mapped Stillwake tiles. **Update the support plugin** in Settings -> Plugins,
-enter any existing Stillwake City surface room, then type this **MudForge
-plugin command** (the slash is important):
-
-```text
-/static terrain
-```
-
-It patches only the terrain of the **116 non-road rooms already in the active
-map database**, and skips missing rooms. It never creates map rooms, changes
-X/Y/Z, edits exits, teleports, or issues gameplay commands. The cached terrain
-list was verified against the authored game metadata before publication. When a room is entered normally,
-its live GMCP value continues to take precedence. If current GMCP conflicts
-with the reviewed manifest, the repair refuses to run.
-
-For the custom terrain colors, import
-`stillwake_terrain_pack.json` through MudForge's **Map Settings
--> Terrain Colors**. The stock default terrain palette does not define
-`dock`, `marina`, `ferry`, `promenade`, or `boardwalk`.
-Never delete the map database or repeat Stillwake's 17-segment walkthrough
-just to update tile colors. First check `/static` diagnostics, the mapper's
-terrain protocol field (`Room.Info.terrain`), and the imported palette.
+The pack still uses updateMapRoom for metadata/opt-in repair and setMapExit for
+visible ordinary exits. Their interaction with native mapping remains under
+investigation. Historical released-code replay does not certify the actual
+player's map. No new package or code is released by this documentation change.
 
 ### Named exits
 
@@ -189,7 +137,7 @@ per eligible MudForge connection. MudForge downloads the versioned package,
 verifies its checksum and shows its normal player-approved install/update dialog.
 No duplicate distribution mechanism or forced installation is used. The 1.0.3
 package is published in the permanent public repository; its new server offer is
-compiled and staged, not activated.
+published through the existing optional offer; installed client versions may differ.
 
 Current MudForge re-enables package-owned plugins during an approved update,
 even if previously disabled. Riot explicitly accepts this existing player-approved behavior for this update;
