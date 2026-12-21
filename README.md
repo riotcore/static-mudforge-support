@@ -1,5 +1,9 @@
 # Static MudForge Support Pack
 
+**1.0.7 candidate:** prepared for review only. The running server and existing
+public release/catalogue remain on their prior versions until Riot approves
+activation. No client installation or automatic upgrade is performed here.
+
 The first-party Static support pack is optional. Stock MudForge remains the
 baseline client. The pack adds Static-specific mapper semantics and diagnostics
 without becoming a second source of game truth.
@@ -23,7 +27,7 @@ Static also emits MudForge's compact aliases
 MudForge alone places rooms and maintains their exits, metadata and doors.
 The optional support widget is read-only, including Room.Info, WrongDir and
 rich-room callbacks. It never creates or patches map records or changes map
-preferences. Static 1.0.4 contains support 0.3.6; check the version shown in the
+preferences. Static 1.0.7 retains support 0.3.6; check the version shown in the
 widget after approving an update. Published version is not proof of installation.
 
 Earlier support versions wrote canonical north-positive game Y into a
@@ -132,25 +136,28 @@ A normal manual install still works through **Settings → Plugins** using
 
 Static's existing `.mfp` is a plugins-only package, ID `pkg:static`, containing
 map support, Overview and Stocks. It does not import player settings, layouts,
-connection data or map databases. Static 1.0.4 updates only map support to 0.3.6;
-Overview/Stocks scripts and all plugin IDs are preserved.
+connection data or map databases. Static 1.0.7 retains all four plugin IDs and the plugins-only scope. Map support
+and Art are unchanged. Overview removes the Stocks shortcut and retains the
+already approved injury-aware profession wording. Stocks is independently opt-in.
 
 The existing authenticated `Client.Package 1` GMCP path offers one optional update
 per eligible MudForge connection. MudForge downloads the versioned package,
 verifies its checksum and shows its normal player-approved install/update dialog.
-No duplicate distribution mechanism or forced installation is used. The 1.0.4
-package is published in the permanent public repository; its new server offer is
-published through the existing optional offer; installed client versions may differ.
+No duplicate distribution mechanism or forced installation is used. The running
+server remains pinned to its immutable 1.0.6 archive. The 1.0.7 candidate is
+prepared on a separate review branch; Riot authorizes its later offer activation.
+Installed client versions may differ.
 
-Current MudForge re-enables package-owned plugins during an approved update,
-even if previously disabled. Riot explicitly accepts this existing player-approved behavior for this update;
-no package field can prevent it.
+MudForge may re-enable package-owned plugins during an approved update, even if
+previously disabled. Static 1.0.7 keeps the existing `static-stocks` ID to replace
+the old auto-polling script. Plugin enablement and old settings are not consent:
+Stocks stays dormant unless the player has separately saved `/sstocks on`.
 The bundle carries no settings or maps, and existing map databases must be kept.
 A profile/layout snapshot remains outside this release.
 
 ## Safety rules
 
-The pack does not:
+The map-support script does not:
 
 - scrape terminal prose;
 - send gameplay commands;
@@ -162,15 +169,80 @@ The pack does not:
 
 The server remains authoritative.
 
-### Static 1.0.5 / Overview 1.0.2
+## Optional Static Art (package 1.0.6)
 
-The existing optional `pkg:static` update adds read-only activity countdowns and
-progress to Overview. It subscribes to `State.Activity.V1` through the supported
-GMCP API, and animates locally between authoritative state changes. Active work
-and passive owned plots are shown separately. It sends no gameplay commands or
-periodic polling packets. Disconnect and character changes clear the display.
-Map support0.3.6, Stocks3.5.6 and all existing plugin/package identities remain
-unchanged. No layouts, connection settings, map databases or private data are
-included. Release artifact: `packages/Static-1.0.5.mfp`, SHA256
-`b46908c76759e1088c8886199b212b1ddc27c16d13d378428f281d41352aba8e`.
-Installation remains the existing player-approved package-update flow.
+The additional `static-art` plugin is hidden and unsubscribed by default.
+`/staticart` opens or disables it; `/staticartpin` pins or follows the inspected
+subject. These are client commands, never gameplay commands. Closing the panel
+prevents subsequent inspection events from reopening it. Reader mode suppresses
+art; native descriptions and ordinary clients retain all gameplay information.
+Character changes and disconnects clear the current subject.
+
+The server's `State.Art.V1 1` event contains only a validated identity after a
+successful deliberate item, room, HELP or visible-character inspection. It is
+not emitted by passive room updates or combat. Item/room `artwork` author
+metadata can select an approved identity; otherwise their native key/room number
+is used. HELP keys are normalized to lowercase with spaces as underscores;
+character keys include the actual visible character ID and current Morph family.
+The packet never supplies executable code, HTML or a remote artwork URL.
+
+The optional plugin's bundled `catalogue` maps `kind:id` to reviewed public
+stills: `title`, plain `description`, `width` (1–100), and `rows` (1–50), each
+containing printable ASCII `glyphs` and one 0–255 XTerm `colors` index per cell.
+It escapes text and scales the complete fixed-cell grid without reflow.
+The immutable package revision owns its catalogue; there is no polling or
+repeated full-art transmission. Unknown subjects clear the previous illustration.
+
+**Content status:** no new illustrations or player portraits have been approved
+for runtime installation in this batch. The initial catalogue is deliberately
+empty. The December 17 visual studies explicitly remain reference-only; they
+are not silently distributed. Work supplies reviewed public stills and their
+associations through this existing optional package. Private portrait editing,
+storage and moderation require their own settled design and are not implemented
+by the viewer. Lua API replay verifies the panel logic, not real-client or human
+screen-reader certification.
+
+API references: https://docs.mudvault.org/api-reference/widget-functions/ and
+https://docs.mudvault.org/api-reference/protocol-functions/ . The 1.0.6 archive
+preserves the existing three plugin scripts byte-for-byte and keeps package ID
+`pkg:static`, plugins-only scope and the normal player-approved install prompt.
+
+## Optional Stocks (package 1.0.7)
+
+Stocks is separate from Overview. Installing or updating the package, connecting,
+logging in, creating or selecting a character, reconnecting and COPYOVER do not
+opt you in. An older enabled plugin, cached prices, ticker settings or layouts do
+not count as a choice. The existing plugin ID is retained so an update replaces
+its old automatic poller instead of leaving it behind.
+
+- `/sstocks status` checks the feature without starting it.
+- `/sstocks on` saves an explicit choice, opens the optional board and permits
+  its existing checks after the game prompt. A failed save does not enable it.
+- `/sstocks off` saves the disabled choice, hides the Stocks panels and cancels
+  its timers and pending requests. Other settings are kept. If saving fails,
+  it stops for the current session and says the choice was not saved.
+
+An explicitly saved enabled choice survives plugin updates/reloads; the plugin
+still waits for a game prompt after reconnecting or changing characters before
+sending its existing stock queries. Turning it off cancels old callbacks so they
+cannot send delayed queries after a later on/off cycle. No trades, movement,
+map repairs or player-profile imports are added.
+
+Your existing maps, layouts, connection profiles and unrelated settings are not
+part of this plugins-only archive. Existing Stocks display preferences remain
+available when you deliberately enable it. The separately chosen Art feature and
+Overview's existing accessibility/progress behavior remain intact.
+
+Package: `packages/Static-1.0.7.mfp`; version/checksum/size are recorded in
+`package_manifest.json`. Reproduce from the frozen offered 1.0.6 archive with
+`python3 tools/mudforge/build_stock_optin_package.py <Static-1.0.6.mfp>`.
+The map-plugin catalogue and its `github.com` mirror stay byte-identical because
+their independently versioned map-support script has not changed.
+
+Verification covers the exact publicly offered 1.0.6 archive, exact candidate
+scripts and package metadata, native Lua API replay and the previously reviewed
+released Lua5.1 parser/generator/standard library. API fixtures use disposable
+storage and timers: they are not a real-client installation, a player-profile
+migration or human screen-reader certification. No live client is installed or
+changed by this work. The persistence contract follows the
+[official table-persistence API](https://docs.mudvault.org/api-reference/variable-persistence/).
