@@ -248,3 +248,11 @@ changed by this work. The persistence contract follows the
 [official table-persistence API](https://docs.mudvault.org/api-reference/variable-persistence/).
 
 Actual v2.0.6994 fresh-client and post-reload upgrade observations, including the hot-upgrade limitation, are recorded in MUD_FORGE_STOCKS_ACCEPTANCE_20261221.md.
+
+For an existing 1.0.6 installation, first disable **Static Stocks** in the native
+Plugin Manager → Installed. Import and approve 1.0.8 through Settings → Packages,
+then reload the client. Do not uninstall the profile or remove maps/settings.
+The actual guarded workflow produced zero additional stock queries after the
+initial disable and preserved the tested settings and preferences. Importing
+while the old runtime remains enabled still has the documented hot-upgrade
+limitation. Use `/sstocks on` only for explicit opt-in after updating.
