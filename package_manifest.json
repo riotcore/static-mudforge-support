@@ -1,0 +1,19 @@
+{
+  "packageId": "pkg:static",
+  "version": "1.0.8",
+  "previous_sha256": "dfa883bf6156d122c69aa13062ab18ad5e5983172d1791a886954b26d360a6be",
+  "downloadPath": "packages/Static-1.0.8.mfp",
+  "sha256": "bba63b9eea93235e6feb6ddf6765f326612928405ccabb624ca8de66deed6e9d",
+  "size": 48056,
+  "contents": [
+    "plugins"
+  ],
+  "plugins": {
+    "static2-support": "0.3.6",
+    "static-dashboard": "1.0.3",
+    "static-stocks": "3.5.9",
+    "static-art": "1.0.0"
+  },
+  "stocks_default": "off; only explicit stocks-opt-in-v1 version1 enabled=true may start the feature",
+  "downloadUrl": "https://raw.githubusercontent.com/riotcore/static-mudforge-support/c49781288346229810477e7941f5782bf4e1d636/packages/Static-1.0.8.mfp"
+}

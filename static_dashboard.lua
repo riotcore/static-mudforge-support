@@ -1,7 +1,7 @@
 plugin = {
   id = "static-dashboard",
   name = "Static Overview",
-  version = "1.0.2",
+  version = "1.0.3",
   description = "Your character, Morph, professions, conditions, combat and quests in one optional view."
 }
 
@@ -107,7 +107,7 @@ local function summary()
   add("Morph: " .. form .. (timer > 0 and (" · " .. minutes(timer) .. " remaining") or "")
     .. (cooldown > 0 and (" · " .. minutes(cooldown) .. " cooldown") or ""))
   add("Grit: " .. str(p.grit_pool, "—") .. " · Profession work: "
-    .. (p.profession_work_allowed == false and "unavailable in this form"
+    .. (p.profession_work_allowed == false and "unavailable with current injuries"
       or p.profession_work_allowed == true and "available" or "pending"))
   local careers = bridgeList(p.professions)
   if #careers > 0 then
@@ -160,7 +160,7 @@ local function summary()
         .. (item.phase == "growing" and (tostring(activitySeconds(item)) .. " seconds remaining") or str(item.phase)))
     end
   end
-  add("Map: native MudForge mapper + Static Map Intel · Stocks: sstocks")
+  add("Map: native MudForge mapper + Static Map Intel")
   return table.concat(lines, "\n")
 end
 
