@@ -1,10 +1,10 @@
-# Static1.0.7 candidate — Stocks requires a saved opt-in
+# Static1.0.8 candidate — Stocks requires a saved opt-in
 
 Review branch only; existing public main, release tags, catalogues and server
 1.0.6 offer remain unchanged. No forced install or player-profile migration.
 
 The retained static-stocks ID replaces the old automatic poller on approved
-upgrade. Stocks3.5.8 creates no board, timer or polling without its separate
+upgrade. Stocks3.5.9 creates no board, timer or polling without its separate
 saved /sstocks on choice. Prior enabled plugins, cached data, ticker/panel
 preferences and package re-enablement do not establish consent. /sstocks off
 hides panels and invalidates/cancels pending timers and queued callbacks;
@@ -20,8 +20,7 @@ Package bytes/checksum: package_manifest.json. Main engineering repository
 retains the reproducible builder and focused tests. Evidence reproduces the
 actual offered1.0.6 script in a native Lua harness; the candidate passes native
 Lua and the reviewed released Lua5.1 parser/generator/stdlib with synthetic
-APIs. Archive contracts verify exact tested scripts. This is not live-client,
-player-profile upgrade, or human screen-reader certification.
+APIs. Archive contracts verify exact tested scripts. Actual released-client fresh install and post-reload upgrade checks now pass in disposable profiles with a browser-routed native bridge fixture. Hot import in v2.0.6994 retains the OLD runtime until client reload; seamless hot-upgrade is blocked. No real game COPYOVER or human screen-reader certification is claimed. See MUD_FORGE_STOCKS_ACCEPTANCE_20261221.md.
 
 ---
 

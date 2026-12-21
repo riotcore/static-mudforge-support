@@ -1,7 +1,7 @@
 plugin = {
   id          = "static-stocks",
   name        = "Static Stocks",
-  version     = "3.5.8",
+  version     = "3.5.9",
   description = "Stock board for Static: portfolio, prices and trends, market wire, advice, ticker and an inspector pane. Optional: /sstocks on explicitly enables it; /sstocks off stops it.",
 }
 
@@ -2365,7 +2365,7 @@ stopStocks = function()
   if board then hideWidget(board) end
   if ticker then hideWidget(ticker) end
   if panel then hideWidget(panel) end
-  pcall(EnableTrigger, "static-stocks-blanks", false)
+  if stocksInitialized then pcall(EnableTrigger, "static-stocks-blanks", false) end
 end
 
 -- A new connection starts at the login screen: wait for the game prompt before doing anything.

@@ -1,6 +1,6 @@
 # Static MudForge Support Pack
 
-**1.0.7 candidate:** prepared for review only. The running server and existing
+**1.0.8 candidate:** prepared for review only. The running server and existing
 public release/catalogue remain on their prior versions until Riot approves
 activation. No client installation or automatic upgrade is performed here.
 
@@ -27,7 +27,7 @@ Static also emits MudForge's compact aliases
 MudForge alone places rooms and maintains their exits, metadata and doors.
 The optional support widget is read-only, including Room.Info, WrongDir and
 rich-room callbacks. It never creates or patches map records or changes map
-preferences. Static 1.0.7 retains support 0.3.6; check the version shown in the
+preferences. Static 1.0.8 retains support 0.3.6; check the version shown in the
 widget after approving an update. Published version is not proof of installation.
 
 Earlier support versions wrote canonical north-positive game Y into a
@@ -136,7 +136,7 @@ A normal manual install still works through **Settings → Plugins** using
 
 Static's existing `.mfp` is a plugins-only package, ID `pkg:static`, containing
 map support, Overview and Stocks. It does not import player settings, layouts,
-connection data or map databases. Static 1.0.7 retains all four plugin IDs and the plugins-only scope. Map support
+connection data or map databases. Static 1.0.8 retains all four plugin IDs and the plugins-only scope. Map support
 and Art are unchanged. Overview removes the Stocks shortcut and retains the
 already approved injury-aware profession wording. Stocks is independently opt-in.
 
@@ -144,12 +144,12 @@ The existing authenticated `Client.Package 1` GMCP path offers one optional upda
 per eligible MudForge connection. MudForge downloads the versioned package,
 verifies its checksum and shows its normal player-approved install/update dialog.
 No duplicate distribution mechanism or forced installation is used. The running
-server remains pinned to its immutable 1.0.6 archive. The 1.0.7 candidate is
+server remains pinned to its immutable 1.0.6 archive. The 1.0.8 candidate is
 prepared on a separate review branch; Riot authorizes its later offer activation.
 Installed client versions may differ.
 
 MudForge may re-enable package-owned plugins during an approved update, even if
-previously disabled. Static 1.0.7 keeps the existing `static-stocks` ID to replace
+previously disabled. Static 1.0.8 keeps the existing `static-stocks` ID to replace
 the old auto-polling script. Plugin enablement and old settings are not consent:
 Stocks stays dormant unless the player has separately saved `/sstocks on`.
 The bundle carries no settings or maps, and existing map databases must be kept.
@@ -207,7 +207,7 @@ https://docs.mudvault.org/api-reference/protocol-functions/ . The 1.0.6 archive
 preserves the existing three plugin scripts byte-for-byte and keeps package ID
 `pkg:static`, plugins-only scope and the normal player-approved install prompt.
 
-## Optional Stocks (package 1.0.7)
+## Optional Stocks (package 1.0.8)
 
 Stocks is separate from Overview. Installing or updating the package, connecting,
 logging in, creating or selecting a character, reconnecting and COPYOVER do not
@@ -233,7 +233,7 @@ part of this plugins-only archive. Existing Stocks display preferences remain
 available when you deliberately enable it. The separately chosen Art feature and
 Overview's existing accessibility/progress behavior remain intact.
 
-Package: `packages/Static-1.0.7.mfp`; version/checksum/size are recorded in
+Package: `packages/Static-1.0.8.mfp`; version/checksum/size are recorded in
 `package_manifest.json`. Reproduce from the frozen offered 1.0.6 archive with
 `python3 tools/mudforge/build_stock_optin_package.py <Static-1.0.6.mfp>`.
 The map-plugin catalogue and its `github.com` mirror stay byte-identical because
@@ -246,3 +246,5 @@ storage and timers: they are not a real-client installation, a player-profile
 migration or human screen-reader certification. No live client is installed or
 changed by this work. The persistence contract follows the
 [official table-persistence API](https://docs.mudvault.org/api-reference/variable-persistence/).
+
+Actual v2.0.6994 fresh-client and post-reload upgrade observations, including the hot-upgrade limitation, are recorded in MUD_FORGE_STOCKS_ACCEPTANCE_20261221.md.
