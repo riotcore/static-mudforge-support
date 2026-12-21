@@ -14,5 +14,6 @@
     "static-stocks": "3.5.9",
     "static-art": "1.0.0"
   },
-  "stocks_default": "off; only explicit stocks-opt-in-v1 version1 enabled=true may start the feature"
+  "stocks_default": "off; only explicit stocks-opt-in-v1 version1 enabled=true may start the feature",
+  "downloadUrl": "https://raw.githubusercontent.com/riotcore/static-mudforge-support/c49781288346229810477e7941f5782bf4e1d636/packages/Static-1.0.8.mfp"
 }
